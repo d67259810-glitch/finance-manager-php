@@ -1,20 +1,8 @@
 </div>
-</main>
-
-<footer class="site-footer">
-    <div class="container footer-inner">
-        <span><strong>FinTrack</strong> — Жеке қаржыны басқару жүйесі (PHP &amp; MySQL)</span>
-        <span>Ақ-қара дизайн • Нақты уақыттағы түсім есебі</span>
-    </div>
-</footer>
-
-<script>
-const toast = document.getElementById('incomingToast');
-if (toast) {
-    setTimeout(() => {
-        toast.classList.remove('show');
-    }, 4500);
-}
-</script>
-</body>
-</html>
+<?php if (empty($public)):
+  $cur = basename($_SERVER['SCRIPT_NAME']);
+  $n = fn($f, $i, $l) => '<a class="nb' . ($cur == $f ? ' on' : '') . '" href="' . $f . '">' . icon($i) . $l . '</a>'; ?>
+<nav><?= $n('index.php','list','Журнал') ?><?= $n('summary.php','pie','Қорытынды') ?>
+<a class="fab" href="transaction_form.php" aria-label="Жазба қосу"><?= icon('plus') ?></a>
+<?= $n('debts.php','users','Қарыздар') ?><?= $n('savings.php','trend','Жинақ') ?></nav>
+<?php endif; ?></body></html>

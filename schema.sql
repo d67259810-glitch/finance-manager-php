@@ -1,74 +1,30 @@
-CREATE DATABASE IF NOT EXISTS finance_db
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE finance_db;
-
-CREATE TABLE users (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(150) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    role VARCHAR(20) NOT NULL DEFAULT 'user',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
-
-CREATE TABLE categories (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    user_id INT UNSIGNED NOT NULL,
-    name VARCHAR(80) NOT NULL,
-    type ENUM('income', 'expense') NOT NULL DEFAULT 'expense',
-    icon VARCHAR(30) NOT NULL DEFAULT '•',
-    CONSTRAINT fk_categories_user
-        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
-CREATE TABLE transactions (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    user_id INT UNSIGNED NOT NULL,
-    category_id INT UNSIGNED NULL,
-    type ENUM('income', 'expense') NOT NULL,
-    amount DECIMAL(12, 2) NOT NULL,
-    note VARCHAR(255) NOT NULL DEFAULT '',
-    tx_date DATE NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_tx_user
-        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    CONSTRAINT fk_tx_category
-        FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
-) ENGINE=InnoDB;
-
-CREATE TABLE debts (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    user_id INT UNSIGNED NOT NULL,
-    person VARCHAR(120) NOT NULL,
-    direction ENUM('lent', 'borrowed') NOT NULL,
-    amount DECIMAL(12, 2) NOT NULL,
-    tx_date DATE NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_debts_user
-        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
-CREATE TABLE debt_payments (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    debt_id INT UNSIGNED NOT NULL,
-    amount DECIMAL(12, 2) NOT NULL,
-    paid_date DATE NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_payments_debt
-        FOREIGN KEY (debt_id) REFERENCES debts(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
-CREATE TABLE budgets (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    user_id INT UNSIGNED NOT NULL,
-    category_id INT UNSIGNED NOT NULL,
-    month_key CHAR(7) NOT NULL,
-    limit_amount DECIMAL(12, 2) NOT NULL,
-    UNIQUE KEY uq_user_cat_month (user_id, category_id, month_key),
-    CONSTRAINT fk_budgets_user
-        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    CONSTRAINT fk_budgets_category
-        FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+CREATE DATABASE IF NOT EXISTS fintrack CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE fintrack;
+CREATE TABLE users(
+ id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(60) NOT NULL, email VARCHAR(120) NOT NULL UNIQUE,
+ password_hash VARCHAR(255) NOT NULL, pin_hash VARCHAR(255) NULL,
+ auto_save TINYINT(1) NOT NULL DEFAULT 1, save_pct TINYINT NOT NULL DEFAULT 10,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE categories(
+ id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(60) NOT NULL, icon VARCHAR(20) NOT NULL,
+ type ENUM('expense','income','saving') NOT NULL, is_salary TINYINT(1) NOT NULL DEFAULT 0);
+CREATE TABLE transactions(
+ id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, category_id INT NOT NULL,
+ title VARCHAR(100) NOT NULL, amount DECIMAL(12,2) NOT NULL, tx_date DATE NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY(category_id) REFERENCES categories(id),
+ INDEX(user_id,tx_date));
+CREATE TABLE debts(
+ id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, person VARCHAR(80) NOT NULL,
+ amount DECIMAL(12,2) NOT NULL, kind ENUM('owe','lent') NOT NULL, paid TINYINT(1) NOT NULL DEFAULT 0,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
+CREATE TABLE cards(
+ id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, bank VARCHAR(60) NOT NULL,
+ last4 CHAR(4) NOT NULL, holder VARCHAR(60) NOT NULL, FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
+INSERT INTO categories(name,icon,type,is_salary) VALUES
+('Отбасы','users','expense',0),('Азық-түлік','cart','expense',0),('Үй және заттар','home','expense',0),
+('Көлік және жол','fuel','expense',0),('Жазылымдар және сервистер','phone','expense',0),
+('Сапар және билеттер','compass','expense',0),('Үйден тыс тамақ','food','expense',0),
+('Демалыс','star','expense',0),('Басқа','dots','expense',0),
+('Жинаққа аударым','trend','saving',0),('Жалақы','down','income',1),('Сыйлық','gift','income',0);
