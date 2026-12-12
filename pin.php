@@ -1,18 +1,23 @@
 <?php
 require 'config.php';
+// Алдымен email мен пароль арқылы кіру керек
 if (empty($_SESSION['uid'])) { header('Location: login.php'); exit; }
 $uid = $_SESSION['uid'];
+// Пайдаланушының PIN хэшін алу (бос болса PIN әлі құрылмаған)
 $s = $pdo->prepare('SELECT pin_hash FROM users WHERE id=?'); $s->execute([$uid]);
 $hash = $s->fetchColumn(); $err = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
     $pin = $_POST['pin'] ?? '';
+    // PIN дәл 4 сан болуы керек
     if (!preg_match('/^\d{4}$/', $pin)) $err = 'PIN 4 саннан тұруы керек';
     elseif ($hash) {
+        // PIN дұрыс болса қосымшаға кіргізу
         if (password_verify($pin, $hash)) { $_SESSION['pin_ok'] = true; header('Location: index.php'); exit; }
         $err = 'PIN қате';
     } elseif ($pin !== ($_POST['pin2'] ?? '')) $err = 'Кодтар сәйкес емес';
     else {
+        // Жаңа PIN-ді хэштеп сақтау
         $pdo->prepare('UPDATE users SET pin_hash=? WHERE id=?')->execute([password_hash($pin, PASSWORD_DEFAULT), $uid]);
         $_SESSION['pin_ok'] = true; header('Location: index.php'); exit;
     }

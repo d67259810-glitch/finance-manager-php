@@ -1,3 +1,4 @@
+<?php /* Ортақ шапка; public беттерде (кіру, PIN) мәзір көрсетілмейді */ ?>
 <?php $public = $public ?? false; $title = $title ?? 'FinTrack'; ?>
 <!DOCTYPE html>
 <html lang="kk"><head><meta charset="utf-8">

@@ -1,5 +1,7 @@
 
+/* Ортақ түстер CSS айнымалылары ретінде */
 :root{--bg:#F6F5F1;--card:#fff;--ink:#17130B;--mut:#857B66;--line:#E9E4D6;--gold:#C8962E;--gold2:#EBCB78;--tile:#F3ECD9;--red:#B5482A;--grn:#2F8F5B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* Қараңғы тақырып */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12100B;--card:#1D1910;--ink:#F4ECD8;--mut:#A89C80;--line:#2E2819;--tile:#2B2415}}
 *{box-sizing:border-box;margin:0}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{background:var(--bg);color:var(--ink);font:500 15px Manrope,system-ui,sans-serif;min-height:100vh}

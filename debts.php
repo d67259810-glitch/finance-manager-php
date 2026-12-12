@@ -2,6 +2,7 @@
 require 'config.php'; require_login(); $uid = $_SESSION['uid']; $err = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf(); $act = $_POST['act'] ?? '';
+    // Жаңа қарыз қосу және деректерін тексеру
     if ($act === 'add') {
         $p = trim($_POST['person'] ?? ''); $a = (float)($_POST['amount'] ?? 0); $k = $_POST['kind'] ?? '';
         if ($p === '' || mb_strlen($p) > 80) $err = 'Атын жазыңыз';
@@ -12,7 +13,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif ($act === 'del') $pdo->prepare('DELETE FROM debts WHERE id=? AND user_id=?')->execute([(int)$_POST['id'], $uid]);
     if (!$err) { header('Location: debts.php'); exit; }
 }
+// Төленбегендері жоғарыда тұрады
 $s = $pdo->prepare('SELECT * FROM debts WHERE user_id=? ORDER BY paid, id DESC'); $s->execute([$uid]); $rows = $s->fetchAll();
+// Төленбеген қарыздардың қосындысы: owe - мен қарыз, lent - маған қарыз
 $sum = fn($k) => array_sum(array_map(fn($r) => $r['kind'] == $k && !$r['paid'] ? $r['amount'] : 0, $rows));
 $title = 'Қарыздар'; include 'header.php'; ?>
 <div class="two"><div class="box"><span class="note">Мен беруім керек</span><b class="neg"><?= money($sum('owe')) ?></b></div>

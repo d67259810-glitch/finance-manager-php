@@ -1,4 +1,5 @@
 </div>
+<?php /* Төменгі навигация мәзірі, ашық тұрған бет белгіленеді */ ?>
 <?php if (empty($public)):
   $cur = basename($_SERVER['SCRIPT_NAME']);
   $n = fn($f, $i, $l) => '<a class="nb' . ($cur == $f ? ' on' : '') . '" href="' . $f . '">' . icon($i) . $l . '</a>'; ?>

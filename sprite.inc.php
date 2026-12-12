@@ -1,3 +1,4 @@
+<?php /* SVG-иконкалар спрайты: иконка бір рет жазылып, id арқылы қолданылады */ ?>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
 <symbol id="i-pie" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></symbol>
